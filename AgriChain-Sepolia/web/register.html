@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgriChain - Farmer</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script></head><body><header id="nav"></header><main>
+<h1>Farmer: register a harvest</h1><p class="lead">Connect with the farmer's MetaMask account. You become the first owner.</p>
+<div class="card"><label for="name">Product name</label><input id="name" value="Sindhri Mangoes">
+<label for="origin">Origin</label><input id="origin" value="Mirpurkhas, Sindh">
+<label for="qty">Quantity (kg)</label><input id="qty" type="number" min="1" value="100"><br><br>
+<button id="go">Register product</button><div id="out"></div></div>
+</main><script src="app.js"></script><script>
+init("register.html");
+$("#go").onclick = async () => {
+  const out = $("#out"), b = $("#go"); b.disabled = true; show(out, "Confirm in MetaMask and wait...", true);
+  try {
+    const c = await getContract();
+    const tx = await c.registerProduct($("#name").value, $("#origin").value, $("#qty").value);
+    await tx.wait();
+    const id = await c.productCount();
+    show(out, "Registered. Product ID: <b>" + id + "</b><br>" + txLink(tx.hash), true);
+  } catch (e) { show(out, e.shortMessage || e.message, false); }
+  b.disabled = false;
+};
+</script></body></html>

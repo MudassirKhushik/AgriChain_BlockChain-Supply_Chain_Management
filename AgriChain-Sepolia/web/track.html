@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgriChain - Track</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script></head><body><header id="nav"></header><main>
+<h1>Track a product</h1><p class="lead">Enter a product ID to see where it came from and who has held it.</p>
+<div class="card"><label for="id">Product ID</label><input id="id" type="number" min="1" value="1"><br><br>
+<button id="go">Track</button><div id="out"></div><div id="res"></div></div>
+</main><script src="app.js"></script><script>
+init("track.html");
+$("#go").onclick = async () => {
+  const out = $("#out"), res = $("#res"); res.innerHTML = ""; show(out, "Loading...", true);
+  try {
+    const c = await getContract(), id = $("#id").value;
+    const p = await c.getProduct(id), h = await c.getHistory(id);
+    out.className = ""; out.innerHTML = "";
+    res.innerHTML = "<h2>" + p[1] + " <span class='pill'>" + STAGES[Number(p[5])] + "</span></h2><p>Origin: " + p[2] + " | Quantity: " + p[3] + " kg<br>Current owner: " + p[4] + "</p><ul class='tl'>" +
+      h.map(r => "<li><b>" + STAGES[Number(r.stage)] + "</b> - " + r.note + "<small>" + fmtDate(r.timestamp) + " | " + r.holder + "</small></li>").join("") + "</ul>";
+  } catch (e) { show(out, e.shortMessage || e.message, false); }
+};
+</script></body></html>

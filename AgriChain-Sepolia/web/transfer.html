@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgriChain - Hand over</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script></head><body><header id="nav"></header><main>
+<h1>Hand over to the next person</h1><p class="lead">Only the current owner can do this. Switch MetaMask to the owner's account first.</p>
+<div class="card"><label for="id">Product ID</label><input id="id" type="number" min="1" value="1"><br><br>
+<button class="alt" id="chk">Check current owner</button><div id="info"></div>
+<label for="to">Receiver address (next stage)</label><input id="to" placeholder="0x...">
+<label for="note">Note</label><input id="note" value="Quality checked, sent onward"><br><br>
+<button id="go">Hand over</button><div id="out"></div></div>
+</main><script src="app.js"></script><script>
+init("transfer.html");
+$("#chk").onclick = async () => {
+  try {
+    const c = await getContract(), p = await c.getProduct($("#id").value), st = Number(p[5]);
+    show($("#info"), p[1] + " is with <b>" + STAGES[st] + "</b> (" + p[4] + ")" + (st < 3 ? "<br>Next receiver: <b>" + STAGES[st + 1] + "</b>" : "<br>Journey complete."), true);
+  } catch (e) { show($("#info"), e.shortMessage || e.message, false); }
+};
+$("#go").onclick = async () => {
+  const out = $("#out"), b = $("#go"); b.disabled = true; show(out, "Confirm in MetaMask and wait...", true);
+  try {
+    const to = $("#to").value.trim();
+    if (!ethers.isAddress(to)) throw new Error("Receiver address is not valid.");
+    const c = await getContract(), tx = await c.transferProduct($("#id").value, to, $("#note").value);
+    await tx.wait(); show(out, "Handed over successfully.<br>" + txLink(tx.hash), true);
+  } catch (e) { show(out, e.shortMessage || e.message, false); }
+  b.disabled = false;
+};
+</script></body></html>

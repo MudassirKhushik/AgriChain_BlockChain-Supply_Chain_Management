@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgriChain - Home</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script></head><body><header id="nav"></header><main>
+<h1>Farm to customer, on the blockchain</h1>
+<p class="lead">Register a harvest, hand it over at every step, and let anyone verify its journey on Sepolia.</p>
+<div class="chain"><div>Farmer</div><div>Distributor</div><div>Retailer</div><div>Customer</div></div>
+<div class="card"><h2>Connect your contract</h2>
+<p>Deploy <code>AgriChain.sol</code> in Remix on Sepolia, then paste the contract address here.</p>
+<label for="addr">Contract address</label><input id="addr" placeholder="0x..."><br><br>
+<button id="save">Save address</button><div id="out"></div></div>
+<div class="grid">
+<div class="card"><h2>Farmer</h2><p>Register a new product batch.</p><a href="register.html">Open Farmer page</a></div>
+<div class="card"><h2>Hand over</h2><p>The owner sends it to the next person in the chain.</p><a href="transfer.html">Open Hand over page</a></div>
+<div class="card"><h2>Track</h2><p>Search a product ID and see its full timeline.</p><a href="track.html">Open Track page</a></div></div>
+<div class="card"><h2>Need Sepolia test ETH?</h2><p>Test ETH is free. Use a Sepolia faucet (Google Cloud Web3 faucet, Alchemy faucet, or the PoW faucet at sepolia-faucet.pk910.de) and paste your MetaMask address.</p></div>
+</main><script src="app.js"></script><script>
+init("index.html");
+$("#addr").value = localStorage.getItem("agri_addr") || "";
+$("#save").onclick = () => {
+  const v = $("#addr").value.trim();
+  if (!ethers.isAddress(v)) return show($("#out"), "That is not a valid address.", false);
+  localStorage.setItem("agri_addr", v); show($("#out"), "Address saved. You can now use the other pages.", true);
+};
+</script></body></html>
